@@ -1,0 +1,13 @@
+*
+!.gitignore
+!hypr/
+!hypr/**
+!quickshell/
+!quickshell/**
+!matugen/
+!matugen/**
+quickshell/settings.json
+quickshell/colors.json
+hypr/hyprlock.conf
+hypr/hypridle.conf
+hypr/*.bak

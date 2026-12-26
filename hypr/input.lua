@@ -1,0 +1,9 @@
+hl.config({
+  input = {
+    kb_layout = "us", -- "de" if you need it
+    follow_mouse = 1,
+    sensitivity = 0,
+    touchpad = { natural_scroll = true },
+  },
+})
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })

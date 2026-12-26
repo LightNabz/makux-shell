@@ -1,0 +1,18 @@
+// nabz-rice (generated: edit quickshell/rice/fastfetch.json)
+{
+    "logo": { "source": "arch_small", "color": { "1": "#@accent@", "2": "#@cream@" }, "padding": { "top": 1, "left": 2, "right": 3 } },
+    "display": { "separator": "  ", "color": { "keys": "#@accent@", "title": "#@accent@" } },
+    "modules": [
+        "title",
+        { "type": "custom", "format": "────────────────────" },
+        { "type": "os", "key": "os " },
+        { "type": "kernel", "key": "krn" },
+        { "type": "wm", "key": "wm " },
+        { "type": "shell", "key": "sh " },
+        { "type": "packages", "key": "pkg" },
+        { "type": "uptime", "key": "up " },
+        { "type": "memory", "key": "mem" },
+        "break",
+        { "type": "colors", "symbol": "circle" }
+    ]
+}
