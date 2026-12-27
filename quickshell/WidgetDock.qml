@@ -19,6 +19,7 @@ RetroWindow {
                 model: [{ type: "clock", icon: "\uf017", label: "Clock" }, { type: "weather", icon: "\uf0c2", label: "Weather" },
                         { type: "sticker", icon: "\uf03e", label: "Sticker" }, { type: "github", icon: "\uf09b", label: "GitHub" },
                         { type: "system", icon: "\uf2db", label: "System" }, { type: "note", icon: "\uf249", label: "Note" },
+                        { type: "cassette", icon: "\uf001", label: "Cassette" }, { type: "pomodoro", icon: "\uf017", label: "Pomodoro" },
                         { type: "done", icon: "\uf00c", label: "Done" }]
                 Rectangle {
                     id: button

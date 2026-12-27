@@ -15,8 +15,23 @@ PanelWindow {
     WlrLayershell.layer: editing ? WlrLayer.Overlay : WlrLayer.Bottom
     WlrLayershell.keyboardFocus: editing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "qs-widgets"
-    mask: editing ? null : clickThrough
-    Region { id: clickThrough }
+    // locked: clicks fall through, except on widgets that have buttons
+    property int count: 0 // bumps when widgets come and go
+    readonly property var clickable: {
+        const found = []
+        for (let i = 0; i < count; i++) {
+            const item = widgets.itemAt(i)
+            if (item?.clickable) found.push(item)
+        }
+        return found
+    }
+    mask: editing ? null : hotZones
+    Region { id: hotZones; regions: spots.instances }
+    Variants {
+        id: spots
+        model: layer.clickable
+        Region { required property var modelData; item: modelData }
+    }
 
     Item {
         anchors.fill: parent
@@ -43,6 +58,9 @@ PanelWindow {
         }
 
         Repeater {
+            id: widgets
+            onItemAdded: layer.count = count
+            onItemRemoved: layer.count = count
             model: ScriptModel { // only adds/removes changed ids, so GIFs don't restart
                 values: WidgetStore.items.filter(w => w.screen === layer.screen.name
                     || (layer.screen === Quickshell.screens[0] && !Quickshell.screens.some(s => s.name === w.screen))).map(w => w.id)

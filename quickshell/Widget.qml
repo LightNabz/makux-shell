@@ -32,7 +32,9 @@ Item {
     Component.onCompleted: configuring = selected && setting !== null && !setting.value
     z: selected ? 1 : 0
     readonly property var views: ({ sticker: stickerView, clock: clockView, weather: weatherView,
-        github: githubView, system: systemView, note: noteView })
+        github: githubView, system: systemView, note: noteView, cassette: cassetteView, pomodoro: pomodoroView })
+    // these have buttons, so they stay clickable on the locked desktop
+    readonly property bool clickable: info?.type === "cassette" || info?.type === "pomodoro"
     Loader { id: content; sourceComponent: widget.views[widget.info?.type] ?? null }
 
     Component { id: githubView; GithubWidget { s: widget.size; style: widget.style } }
@@ -46,6 +48,8 @@ Item {
             onSaved: t => WidgetStore.update(widget.modelData, { text: t })
         }
     }
+    Component { id: cassetteView; CassetteWidget { s: widget.size; style: widget.style } }
+    Component { id: pomodoroView; PomodoroWidget { s: widget.size; style: widget.style } }
     Component { id: clockView; ClockWidget { s: widget.size; style: widget.style } }
     Component { id: weatherView; WeatherWidget { s: widget.size; style: widget.style } }
     Component {
