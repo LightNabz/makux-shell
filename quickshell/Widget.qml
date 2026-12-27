@@ -19,9 +19,33 @@ Item {
 
     function resize(d) { WidgetStore.update(modelData, { size: Math.max(0.4, Math.min(3, size + d)) }) }
 
-    readonly property var views: ({ sticker: stickerView, clock: clockView, weather: weatherView })
+    property bool writing: false // notes: typing instead of dragging
+    readonly property bool selected: editing && WidgetStore.selected === modelData
+    property bool configuring: false // city / username box
+    // what this widget still needs from you, if anything
+    readonly property var setting: info?.type === "weather" ? { value: WidgetStore.city, hint: "City name, then Enter" }
+                                 : info?.type === "github" ? { value: WidgetStore.github, hint: "GitHub username, then Enter" } : null
+    onSelectedChanged: {
+        writing = false
+        configuring = selected && setting !== null && !setting.value
+    }
+    Component.onCompleted: configuring = selected && setting !== null && !setting.value
+    z: selected ? 1 : 0
+    readonly property var views: ({ sticker: stickerView, clock: clockView, weather: weatherView,
+        github: githubView, system: systemView, note: noteView })
     Loader { id: content; sourceComponent: widget.views[widget.info?.type] ?? null }
 
+    Component { id: githubView; GithubWidget { s: widget.size; style: widget.style } }
+    Component { id: systemView; SysWidget { s: widget.size; style: widget.style } }
+    Component {
+        id: noteView
+        NoteWidget {
+            s: widget.size; style: widget.style
+            note: widget.info?.text ?? ""
+            writing: widget.writing
+            onSaved: t => WidgetStore.update(widget.modelData, { text: t })
+        }
+    }
     Component { id: clockView; ClockWidget { s: widget.size; style: widget.style } }
     Component { id: weatherView; WeatherWidget { s: widget.size; style: widget.style } }
     Component {
@@ -48,29 +72,82 @@ Item {
         }
     }
 
-    Rectangle { // edit frame
-        anchors { fill: parent; margins: -4 }
+    Rectangle { // edit frame: faint until selected
+        anchors { fill: parent; margins: -6 }
         visible: widget.editing
         color: "transparent"
-        border { width: 2; color: Theme.accent }
-        radius: Theme.radius
+        border { width: widget.selected ? 2 : 1; color: widget.selected ? Theme.accent : Qt.alpha(Theme.cream, 0.3) }
+    }
+    Repeater { // pixel handles on the corners
+        model: widget.selected ? 4 : 0
+        Rectangle {
+            required property int index
+            x: index % 2 ? widget.width + 2 : -10
+            y: index > 1 ? widget.height + 2 : -10
+            width: 8; height: 8
+            color: Theme.cream
+            border { width: 1; color: Theme.ink }
+        }
     }
     MouseArea {
         id: drag
         anchors.fill: parent
-        enabled: widget.editing
+        enabled: widget.editing && !widget.writing
         cursorShape: enabled ? Qt.SizeAllCursor : Qt.ArrowCursor
         drag.target: widget
         drag.minimumX: 0; drag.maximumX: widget.parent.width - widget.width
         drag.minimumY: 0; drag.maximumY: widget.parent.height - widget.height
+        onPressed: WidgetStore.selected = widget.modelData
         onReleased: WidgetStore.update(widget.modelData, { x: widget.x / widget.parent.width, y: widget.y / widget.parent.height })
         onWheel: w => widget.resize(w.angleDelta.y > 0 ? 0.1 : -0.1)
     }
-    Row {
-        visible: widget.editing
-        anchors { horizontalCenter: parent.horizontalCenter; top: parent.bottom; topMargin: 10 }
-        spacing: 4
-        Tile { implicitWidth: 28; implicitHeight: 28; icon: "\uf01e"; onClicked: WidgetStore.update(widget.modelData, { style: widget.style + 1 }) }
-        Tile { implicitWidth: 28; implicitHeight: 28; icon: "\uf00d"; onClicked: WidgetStore.remove(widget.modelData) }
+    Column { // controls sit below, or above when there's no room
+        id: controls
+        readonly property bool above: widget.y + widget.height + 110 > widget.parent.height
+        visible: widget.selected && !drag.drag.active
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: above ? -height - 16 : widget.height + 16
+        spacing: 8
+
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: buttons.width + 12; height: 40; radius: 20
+            color: Theme.bg
+            border { width: 2; color: Theme.cream }
+            MouseArea { anchors.fill: parent } // gaps shouldn't deselect
+            Row {
+                id: buttons
+                anchors.centerIn: parent
+                spacing: 4
+                component Action: Tile { implicitWidth: 28; implicitHeight: 28; radius: 14 }
+                Action { icon: "\uf068"; onClicked: widget.resize(-0.1) }
+                Action { icon: "\uf067"; onClicked: widget.resize(0.1) }
+                Action { icon: "\uf01e"; onClicked: WidgetStore.update(widget.modelData, { style: widget.style + 1 }) }
+                Action {
+                    visible: widget.setting !== null
+                    icon: "\uf013"; active: widget.configuring
+                    onClicked: widget.configuring = !widget.configuring
+                }
+                Action {
+                    visible: widget.info?.type === "note"
+                    icon: "\uf040"; active: widget.writing
+                    onClicked: widget.writing = !widget.writing
+                }
+                Action { icon: "\uf1f8"; onClicked: WidgetStore.remove(widget.modelData) }
+            }
+        }
+        EnterField {
+            id: entry
+            anchors.horizontalCenter: parent.horizontalCenter
+            visible: widget.configuring
+            onVisibleChanged: if (visible) Qt.callLater(entry.grab)
+            value: widget.setting?.value ?? ""
+            hint: widget.setting?.hint ?? ""
+            onSaved: t => {
+                if (widget.info.type === "weather") WidgetStore.setCity(t)
+                else WidgetStore.setGithub(t)
+                widget.configuring = false
+            }
+        }
     }
 }

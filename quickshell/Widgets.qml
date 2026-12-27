@@ -21,7 +21,26 @@ PanelWindow {
     Item {
         anchors.fill: parent
         focus: true
-        Keys.onEscapePressed: WidgetStore.editing = false
+        Keys.onEscapePressed: {
+            if (layer.picking) layer.picking = false
+            else WidgetStore.editing = false
+        }
+
+        Repeater { // dot grid, only while arranging
+            model: layer.editing ? Math.ceil(layer.width / 48) * Math.ceil(layer.height / 48) : 0
+            Rectangle {
+                required property int index
+                readonly property int cols: Math.ceil(layer.width / 48)
+                x: (index % cols) * 48 + 23; y: Math.floor(index / cols) * 48 + 23
+                width: 2; height: 2
+                color: Qt.alpha(Theme.cream, 0.18)
+            }
+        }
+        MouseArea { // click the empty desktop to deselect
+            anchors.fill: parent
+            enabled: layer.editing
+            onClicked: { WidgetStore.selected = ""; layer.picking = false }
+        }
 
         Repeater {
             model: ScriptModel { // only adds/removes changed ids, so GIFs don't restart
@@ -31,48 +50,32 @@ PanelWindow {
             Widget {}
         }
 
-        Column {
+        WidgetDock {
+            id: dock
             visible: layer.editing
-            anchors { top: parent.top; topMargin: 48; horizontalCenter: parent.horizontalCenter }
-            spacing: 10
-            Row {
-                anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 8
-                Chips {
-                    options: [{ label: "+ Clock", value: "clock" }, { label: "+ Weather", value: "weather" }, { label: "+ Sticker", value: "sticker" }, { label: "Done", value: "done" }]
-                    onPicked: v => {
-                        if (v === "clock" || v === "weather") WidgetStore.add(v, layer.screen.name)
-                        else if (v === "sticker") layer.picking = !layer.picking
-                        else WidgetStore.editing = false
-                    }
-                }
+            picking: layer.picking
+            x: (layer.width - width) / 2
+            y: 40
+            z: 2
+            onDone: WidgetStore.editing = false
+            onPicked: type => {
+                layer.picking = type === "sticker" && !layer.picking
+                if (type !== "sticker") WidgetStore.add(type, layer.screen.name)
             }
-            Rectangle {
-                visible: WidgetStore.items.some(w => w.type === "weather")
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: 280; height: 34; radius: 17
-                color: Theme.raised
-                TextInput {
-                    id: cityInput
-                    anchors { fill: parent; leftMargin: 14; rightMargin: 14 }
-                    verticalAlignment: TextInput.AlignVCenter
-                    clip: true
-                    color: Theme.cream
-                    font { family: Theme.font; pixelSize: 13 }
-                    onAccepted: WidgetStore.setCity(text)
-                    Binding on text { value: WidgetStore.city }
-                    Txt { anchors.verticalCenter: parent.verticalCenter; visible: !cityInput.text; text: "City name, then Enter"; color: Theme.muted }
-                }
-            }
+        }
+        RetroWindow {
+            visible: layer.editing && layer.picking
+            anchors.horizontalCenter: dock.horizontalCenter
+            y: dock.y + dock.height + 12
+            z: 3
+            title: "PICK A STICKER"
             ImageGrid {
-                visible: layer.picking
-                width: 440; height: 200
+                width: 440; height: 210
                 dir: Quickshell.env("HOME") + "/Pictures/Stickers"
                 gifs: true
-                live: visible && layer.editing
+                live: layer.picking && layer.editing
                 onPicked: path => { WidgetStore.add("sticker", layer.screen.name, path); layer.picking = false }
             }
-            Txt { anchors.horizontalCenter: parent.horizontalCenter; text: "Drag to move, scroll to resize, Esc to finish" }
         }
     }
 }

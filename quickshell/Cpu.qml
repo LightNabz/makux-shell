@@ -8,7 +8,7 @@ Singleton {
     id: cpu
     property real load: 0
     property var last: [0, 0]
-    readonly property bool wanted: Theme.prefs.stickers.some(s => s.mode === "cpu")
+    readonly property bool wanted: Theme.prefs.stickers.some(s => s.mode === "cpu") || WidgetStore.items.some(w => w.type === "system")
 
     FileView {
         id: stat
