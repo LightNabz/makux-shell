@@ -19,6 +19,7 @@ PanelWindow {
 
     readonly property var actions: [
         { title: "Settings", words: "preferences wallpaper profile theme", id: "settings" },
+        { title: "Edit desktop widgets", words: "widget clock sticker desktop", id: "widgets" },
         { title: "Power menu", words: "shutdown power off reboot restart", id: "power" },
         { title: "Lock screen", words: "lock", id: "lock" },
         { title: "Suspend", words: "sleep suspend", id: "suspend" },

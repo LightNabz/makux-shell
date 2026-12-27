@@ -25,3 +25,4 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("qs ipc call shell brightnessDo
 hl.bind("Print", hl.dsp.exec_cmd("qs ipc call shell screenshot"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("qs ipc call shell screenshotFull"))
 hl.bind("SUPER + SHIFT + R", hl.dsp.exec_cmd("qs ipc call shell record")) -- again to stop
+hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("qs ipc call shell widgets"))

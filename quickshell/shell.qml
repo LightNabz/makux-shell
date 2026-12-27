@@ -84,14 +84,24 @@ ShellRoot {
         else if (name === "lock") Quickshell.execDetached(["hyprlock"])
         else if (name === "suspend") Quickshell.execDetached(["systemctl", "suspend"])
         else if (name === "shot") Capture.shot(false)
+        else if (name === "widgets") WidgetStore.editing = true
         else if (name === "dnd") Theme.prefs.dnd = !Theme.prefs.dnd
     }
     Launcher { id: picker; onAction: name => root.runAction(name) }
     Notifications {}
     Rice {}
+    Variants {
+        model: Quickshell.screens
+        Widgets { required property var modelData; screen: modelData }
+    }
+    Connections { // get the menu out of the way while arranging
+        target: WidgetStore
+        function onEditingChanged() { if (WidgetStore.editing) panelCenter.open = false }
+    }
 
     IpcHandler {
         target: "shell"
+        function widgets(): void { WidgetStore.editing = !WidgetStore.editing }
         function bar(): void { root.barShown = !root.barShown }
         function center(): void { root.toggleCenter(root.focusedScreen()) }
         function launcher(): void { picker.show("apps", root.focusedScreen()) }

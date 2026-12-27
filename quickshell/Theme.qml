@@ -32,6 +32,10 @@ Singleton {
     readonly property bool barIslands: barStyle === "islands"
     readonly property int barGap: barStyle === "attached" ? 0 : 8
 
+    // tonal surfaces mixed from the accent
+    readonly property color container: Qt.tint(bg, Qt.alpha(accent, 0.14))
+    readonly property color containerHigh: Qt.tint(bg, Qt.alpha(accent, 0.3))
+
     // saved by the settings view
     property alias prefs: prefs
     function setWallpaper(path) {

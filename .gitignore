@@ -8,6 +8,7 @@
 !matugen/**
 quickshell/settings.json
 quickshell/colors.json
+quickshell/widgets.json
 hypr/hyprlock.conf
 hypr/hypridle.conf
 hypr/*.bak

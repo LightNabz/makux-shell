@@ -55,6 +55,13 @@ ColumnLayout {
             onPicked: path => Theme.setWallpaper(path)
         }
         Card {
+            title: "DESKTOP"
+            Chips {
+                options: [{ label: "Edit widgets", value: "edit" }]
+                onPicked: WidgetStore.editing = true
+            }
+        }
+        Card {
             title: "MATERIAL YOU"
             Chips {
                 options: [{ label: "Tonal", value: "scheme-tonal-spot" }, { label: "Content", value: "scheme-content" },
