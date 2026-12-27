@@ -4,21 +4,23 @@ Loader {
     id: root
     property real s: 1
     property int style: 0
+    property string kind: "window"
     readonly property var now: Weather.now
-    readonly property string kind: now ? Weather.kind(now.weather_code, now.is_day) : "cloud"
+    readonly property string kindOfSky: now ? Weather.kind(now.weather_code, now.is_day) : "cloud"
     readonly property string temp: now ? Math.round(now.temperature_2m) + "°" : "--°"
-    sourceComponent: style % 2 ? compact : framed
+    // 0 full forecast, 1 the pill, 2 compact inside the window style
+    sourceComponent: [framed, pill, compact][style % 3]
 
     Component {
         id: framed
         RetroWindow {
-            title: (Weather.place || "WEATHER").toUpperCase(); s: root.s
+            title: (Weather.place || "WEATHER").toUpperCase(); s: root.s; kind: root.kind
             Column {
                 spacing: 12 * root.s
                 Row {
                     anchors.horizontalCenter: parent.horizontalCenter
                     spacing: 18 * root.s
-                    PixelArt { rows: Weather.icons[root.kind]; px: Math.max(2, Math.round(8 * root.s)); color: Theme.accent }
+                    PixelArt { rows: Weather.icons[root.kindOfSky]; px: Math.max(2, Math.round(8 * root.s)); color: Theme.accent }
                     PixelNumber { anchors.verticalCenter: parent.verticalCenter; text: root.temp; px: Math.max(2, Math.round(9 * root.s)) }
                 }
                 Pill { anchors.horizontalCenter: parent.horizontalCenter; s: root.s; text: Weather.status || Weather.label(root.now?.weather_code ?? 2) }
@@ -47,7 +49,7 @@ Loader {
         }
     }
     Component {
-        id: compact
+        id: pill
         Rectangle {
             width: row.width + 36 * root.s
             height: 64 * root.s
@@ -58,9 +60,21 @@ Loader {
                 id: row
                 anchors.centerIn: parent
                 spacing: 14 * root.s
-                PixelArt { anchors.verticalCenter: parent.verticalCenter; rows: Weather.icons[root.kind]; px: Math.max(1, Math.round(5 * root.s)); color: Theme.accent }
+                PixelArt { anchors.verticalCenter: parent.verticalCenter; rows: Weather.icons[root.kindOfSky]; px: Math.max(1, Math.round(5 * root.s)); color: Theme.accent }
                 PixelNumber { anchors.verticalCenter: parent.verticalCenter; text: root.temp; px: Math.max(2, Math.round(6 * root.s)) }
                 Txt { anchors.verticalCenter: parent.verticalCenter; text: Weather.status || Weather.place; font.pixelSize: 12 * root.s }
+            }
+        }
+    }
+    Component {
+        id: compact
+        RetroWindow {
+            title: (Weather.place || "WEATHER").toUpperCase(); s: root.s; kind: root.kind
+            Row {
+                spacing: 14 * root.s
+                PixelArt { anchors.verticalCenter: parent.verticalCenter; rows: Weather.icons[root.kindOfSky]; px: Math.max(1, Math.round(5 * root.s)); color: Theme.accent }
+                PixelNumber { anchors.verticalCenter: parent.verticalCenter; text: root.temp; shadow: root.kind === "none"; px: Math.max(2, Math.round(6 * root.s)) }
+                Txt { anchors.verticalCenter: parent.verticalCenter; visible: Weather.status !== ""; text: Weather.status; font.pixelSize: 12 * root.s }
             }
         }
     }

@@ -3,6 +3,7 @@ import QtQuick
 Rectangle {
     id: tile
     property string icon
+    property real iconSize: 18
     property bool active: false
     signal clicked()
 
@@ -20,7 +21,7 @@ Rectangle {
     Txt {
         anchors.centerIn: parent
         text: tile.icon
-        font.pixelSize: 18
+        font.pixelSize: tile.iconSize
         color: tile.active ? Theme.ink : Theme.cream
     }
     MouseArea {

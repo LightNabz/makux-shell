@@ -3,20 +3,20 @@ import QtQuick
 Loader {
     id: root
     property real s: 1
-    property int style: 0
+    property string kind: "window"
     readonly property string time: String(Math.floor(Pomodoro.left / 60)).padStart(2, "0") + ":" + String(Pomodoro.left % 60).padStart(2, "0")
-    sourceComponent: style % 2 ? bare : framed
+    sourceComponent: framed
 
     Component {
         id: framed
-        RetroWindow { title: "POMODORO"; s: root.s; Loader { sourceComponent: bare } }
+        RetroWindow { title: "POMODORO"; s: root.s; kind: root.kind; Loader { sourceComponent: face } }
     }
     Component {
-        id: bare
+        id: face
         Column {
             spacing: 10 * root.s
             Pill { anchors.horizontalCenter: parent.horizontalCenter; s: root.s; text: ({ focus: "FOCUS", break: "BREAK", long: "LONG BREAK" })[Pomodoro.phase] }
-            PixelNumber { anchors.horizontalCenter: parent.horizontalCenter; text: root.time; shadow: root.style % 2 === 1; px: Math.max(2, Math.round(9 * root.s)) }
+            PixelNumber { anchors.horizontalCenter: parent.horizontalCenter; text: root.time; shadow: root.kind === "none"; px: Math.max(2, Math.round(9 * root.s)) }
             Row { // progress blocks
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 2 * root.s
@@ -32,7 +32,7 @@ Loader {
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 spacing: 6 * root.s
-                component Key: Tile { implicitWidth: 40 * root.s; implicitHeight: 34 * root.s; radius: 8 }
+                component Key: Tile { implicitWidth: 40 * root.s; implicitHeight: 34 * root.s; radius: 8; iconSize: 16 * root.s }
                 Key { icon: Pomodoro.running ? "\uf04c" : "\uf04b"; active: Pomodoro.running; onClicked: Pomodoro.toggle() }
                 Key { icon: "\uf051"; onClicked: Pomodoro.advance(false) }
                 Key { icon: "\uf01e"; onClicked: Pomodoro.reset() }

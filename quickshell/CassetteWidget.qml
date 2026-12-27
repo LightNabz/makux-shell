@@ -3,16 +3,16 @@ import QtQuick
 Loader {
     id: root
     property real s: 1
-    property int style: 0
+    property string kind: "window"
     readonly property var player: Media.current
     readonly property bool playing: player?.isPlaying ?? false
     readonly property real progress: player && player.length > 0 ? Math.max(0, Math.min(1, player.position / player.length)) : 0
     Timer { interval: 1000; repeat: true; running: root.playing; onTriggered: root.player.positionChanged() }
-    sourceComponent: style % 2 ? tape : framed
+    sourceComponent: framed
 
     Component {
         id: framed
-        RetroWindow { title: "CASSETTE"; s: root.s; Loader { sourceComponent: tape } }
+        RetroWindow { title: "CASSETTE"; s: root.s; kind: root.kind; Loader { sourceComponent: tape } }
     }
     Component {
         id: tape
@@ -47,7 +47,7 @@ Loader {
             Row {
                 anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 10 * root.s }
                 spacing: 8 * root.s
-                component Key: Tile { implicitWidth: 54 * root.s; implicitHeight: 40 * root.s; radius: 8 }
+                component Key: Tile { implicitWidth: 54 * root.s; implicitHeight: 40 * root.s; radius: 8; iconSize: 18 * root.s }
                 Key { icon: "\uf048"; onClicked: root.player?.previous() }
                 Key { icon: root.playing ? "\uf04c" : "\uf04b"; active: root.playing; onClicked: root.player?.togglePlaying() }
                 Key { icon: "\uf051"; onClicked: root.player?.next() }

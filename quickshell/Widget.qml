@@ -9,10 +9,12 @@ Item {
     readonly property bool sticker: info?.type === "sticker"
     readonly property real size: info?.size ?? 1
     readonly property int style: info?.style ?? 0
+    readonly property var frames: ["window", "card", "none"]
+    readonly property string frame: info?.frame ?? (sticker ? "none" : "window")
 
     width: content.item?.width ?? 0
     height: content.item?.height ?? 0
-    rotation: sticker ? [0, 0, -6, 7][style % 4] : 0
+    rotation: sticker ? [0, -6, 7][style % 3] : 0
 
     Binding on x { when: !drag.drag.active; value: Math.max(0, Math.min(widget.parent.width - widget.width, (widget.info?.x ?? 0) * widget.parent.width)); restoreMode: Binding.RestoreNone }
     Binding on y { when: !drag.drag.active; value: Math.max(0, Math.min(widget.parent.height - widget.height, (widget.info?.y ?? 0) * widget.parent.height)); restoreMode: Binding.RestoreNone }
@@ -37,41 +39,32 @@ Item {
     readonly property bool clickable: info?.type === "cassette" || info?.type === "pomodoro"
     Loader { id: content; sourceComponent: widget.views[widget.info?.type] ?? null }
 
-    Component { id: githubView; GithubWidget { s: widget.size; style: widget.style } }
-    Component { id: systemView; SysWidget { s: widget.size; style: widget.style } }
+    Component { id: githubView; GithubWidget { s: widget.size; kind: widget.frame; style: widget.style } }
+    Component { id: systemView; SysWidget { s: widget.size; kind: widget.frame; style: widget.style } }
     Component {
         id: noteView
         NoteWidget {
-            s: widget.size; style: widget.style
+            s: widget.size; kind: widget.frame; style: widget.style
             note: widget.info?.text ?? ""
             writing: widget.writing
             onSaved: t => WidgetStore.update(widget.modelData, { text: t })
         }
     }
-    Component { id: cassetteView; CassetteWidget { s: widget.size; style: widget.style } }
-    Component { id: pomodoroView; PomodoroWidget { s: widget.size; style: widget.style } }
-    Component { id: clockView; ClockWidget { s: widget.size; style: widget.style } }
-    Component { id: weatherView; WeatherWidget { s: widget.size; style: widget.style } }
+    Component { id: cassetteView; CassetteWidget { s: widget.size; kind: widget.frame } }
+    Component { id: pomodoroView; PomodoroWidget { s: widget.size; kind: widget.frame } }
+    Component { id: clockView; ClockWidget { s: widget.size; kind: widget.frame } }
+    Component { id: weatherView; WeatherWidget { s: widget.size; kind: widget.frame; style: widget.style } }
     Component {
         id: stickerView
-        Loader { // styles 1 and 2 frame it, 2 and 3 tilt it
-            sourceComponent: widget.style % 4 === 1 || widget.style % 4 === 2 ? framed : gif
-            Component {
-                id: gif
-                AnimatedImage {
-                    source: widget.info?.file ? "file://" + widget.info.file : ""
-                    height: 160 * widget.size
-                    width: implicitHeight > 0 ? height * implicitWidth / implicitHeight : height
-                    mipmap: true
-                }
-            }
-            Component {
-                id: framed
-                RetroWindow {
-                    title: (widget.info?.file ?? "").split("/").pop()
-                    s: widget.size
-                    Loader { sourceComponent: gif }
-                }
+        RetroWindow {
+            title: (widget.info?.file ?? "").split("/").pop()
+            s: widget.size
+            kind: widget.frame
+            AnimatedImage {
+                source: widget.info?.file ? "file://" + widget.info.file : ""
+                height: 160 * widget.size
+                width: implicitHeight > 0 ? height * implicitWidth / implicitHeight : height
+                mipmap: true
             }
         }
     }
@@ -126,7 +119,16 @@ Item {
                 component Action: Tile { implicitWidth: 28; implicitHeight: 28; radius: 14 }
                 Action { icon: "\uf068"; onClicked: widget.resize(-0.1) }
                 Action { icon: "\uf067"; onClicked: widget.resize(0.1) }
-                Action { icon: "\uf01e"; onClicked: WidgetStore.update(widget.modelData, { style: widget.style + 1 }) }
+                Action { // window style: window, card, none
+                    visible: !(widget.info?.type === "weather" && widget.style % 3 === 1) // the pill is its own shape
+                    icon: "\uf2d0"
+                    onClicked: WidgetStore.update(widget.modelData, { frame: widget.frames[(widget.frames.indexOf(widget.frame) + 1) % 3] })
+                }
+                Action { // look: size of data, paper note, sticker tilt
+                    visible: !["clock", "cassette", "pomodoro"].includes(widget.info?.type)
+                    icon: "\uf01e"
+                    onClicked: WidgetStore.update(widget.modelData, { style: widget.style + 1 })
+                }
                 Action {
                     visible: widget.setting !== null
                     icon: "\uf013"; active: widget.configuring
