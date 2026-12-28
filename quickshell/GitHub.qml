@@ -10,7 +10,8 @@ Singleton {
     property string status: ""
     property int ticket: 0
     readonly property string user: WidgetStore.github
-    readonly property bool wanted: WidgetStore.items.some(w => w.type === "github")
+    readonly property bool wanted: WidgetStore.items.some(w => w.type === "github") || Maki.watches("commits")
+    property real fetchedAt: 0
     readonly property int streak: { // today still being empty doesn't break it
         let i = days.length - 1, n = 0
         if (i >= 0 && !days[i].level) i--
@@ -44,6 +45,7 @@ Singleton {
             const found = hub.parse(x.responseText)
             if (!found.length) { hub.status = "Couldn't read the calendar"; return }
             hub.days = found
+            hub.fetchedAt = Date.now()
             hub.total = x.responseText.match(/([\d,]+)\s+contributions?\s+in the last year/)?.[1] ?? ""
             hub.status = ""
         }

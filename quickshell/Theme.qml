@@ -36,6 +36,9 @@ Singleton {
     readonly property color container: Qt.tint(bg, Qt.alpha(accent, 0.14))
     readonly property color containerHigh: Qt.tint(bg, Qt.alpha(accent, 0.3))
 
+    // your own stickers and Maki art live here, out of ~/Pictures
+    readonly property string dataDir: (Quickshell.env("XDG_DATA_HOME") || Quickshell.env("HOME") + "/.local/share") + "/nabz-shell"
+
     // saved by the settings view
     property alias prefs: prefs
     function setWallpaper(path) {

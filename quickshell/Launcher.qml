@@ -20,6 +20,8 @@ PanelWindow {
     readonly property var actions: [
         { title: "Settings", words: "preferences wallpaper profile theme", id: "settings" },
         { title: "Edit desktop widgets", words: "widget clock sticker desktop", id: "widgets" },
+        { title: "Test Maki-chan", words: "maki tsundere say", id: "maki" },
+        { title: "Maki-chan rules", words: "maki tsundere edit customize", id: "makiEdit" },
         { title: "Power menu", words: "shutdown power off reboot restart", id: "power" },
         { title: "Lock screen", words: "lock", id: "lock" },
         { title: "Suspend", words: "sleep suspend", id: "suspend" },
@@ -60,6 +62,11 @@ PanelWindow {
             const cmd = query.slice(1).trim()
             return cmd ? [{ kind: "Run", glyph: "\uf120", title: cmd }] : []
         }
+        if (q.startsWith("remind ")) {
+            const r = Maki.parse(query.slice(7))
+            return [{ kind: "Remind", glyph: "\uf0f3", spec: query.slice(7),
+                      title: r ? r.when + ": " + r.text : "Try: remind 30m laundry, or remind 21:00 sleep" }]
+        }
         const out = []
         const sum = calc(q)
         if (sum !== null) out.push({ kind: "Copy", glyph: "=", title: sum })
@@ -97,7 +104,8 @@ PanelWindow {
         if (!r) return
         const q = query
         shown = false
-        if (r.kind === "Emoji") Quickshell.execDetached(["wl-copy", "--", r.glyph])
+        if (r.kind === "Remind") Maki.remind(r.spec)
+        else if (r.kind === "Emoji") Quickshell.execDetached(["wl-copy", "--", r.glyph])
         else if (r.kind === "App") r.entry.execute()
         else if (r.kind === "Action") win.action(r.id)
         else if (r.kind === "File") Quickshell.execDetached(["xdg-open", r.path])

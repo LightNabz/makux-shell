@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
@@ -66,5 +67,17 @@ Rectangle {
         visible: grid.count === 0
         text: "Drop images in " + box.dir.replace(/^\/home\/[^\/]+/, "~")
         color: Theme.muted
+    }
+    Tile { // the folders are hidden, so give a way in
+        visible: box.gifs
+        anchors { right: parent.right; bottom: parent.bottom; margins: 6 }
+        implicitWidth: 30; implicitHeight: 30
+        icon: "\uf07c"
+        onClicked: {
+            Quickshell.execDetached(["sh", "-c", "mkdir -p \"$1\" && xdg-open \"$1\"", "_", box.dir])
+            // get the overlays out of the way so the file manager is visible
+            WidgetStore.editing = false
+            Maki.editing = false
+        }
     }
 }

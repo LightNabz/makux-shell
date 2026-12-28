@@ -89,7 +89,7 @@ PanelWindow {
             title: "PICK A STICKER"
             ImageGrid {
                 width: 440; height: 210
-                dir: Quickshell.env("HOME") + "/Pictures/Stickers"
+                dir: Theme.dataDir + "/stickers"
                 gifs: true
                 live: layer.picking && layer.editing
                 onPicked: path => { WidgetStore.add("sticker", layer.screen.name, path); layer.picking = false }

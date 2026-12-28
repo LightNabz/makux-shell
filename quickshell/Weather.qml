@@ -11,7 +11,7 @@ Singleton {
     property string status: ""
     property int ticket: 0 // ignores replies for an old city
     readonly property string city: WidgetStore.city
-    readonly property bool wanted: WidgetStore.items.some(w => w.type === "weather")
+    readonly property bool wanted: WidgetStore.items.some(w => w.type === "weather") || Maki.watches("rain")
 
     onCityChanged: { now = null; refresh() }
     onWantedChanged: refresh()

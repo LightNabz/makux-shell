@@ -57,8 +57,8 @@ ColumnLayout {
         Card {
             title: "DESKTOP"
             Chips {
-                options: [{ label: "Edit widgets", value: "edit" }]
-                onPicked: WidgetStore.editing = true
+                options: [{ label: "Edit widgets", value: "edit" }, { label: "Maki-chan", value: "maki" }]
+                onPicked: v => v === "maki" ? Maki.editing = true : WidgetStore.editing = true
             }
         }
         Card {

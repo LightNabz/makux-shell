@@ -12,6 +12,7 @@ Singleton {
     property bool running: false
     property real endAt: 0
     property int left: duration("focus")
+    signal finished(bool focus)
     readonly property real progress: 1 - left / duration(phase)
 
     function duration(p) { return presets[preset][p === "focus" ? 0 : p === "break" ? 1 : 2] * 60 }
@@ -35,6 +36,7 @@ Singleton {
             if (pomo.left > 0) return
             const focus = pomo.phase === "focus"
             pomo.advance(true)
+            pomo.finished(focus)
             Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Pomodoro",
                 focus ? "Focus done" : "Break over", focus ? "Go take a break." : "Back to it."])
         }

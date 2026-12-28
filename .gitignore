@@ -12,3 +12,7 @@ quickshell/widgets.json
 hypr/hyprlock.conf
 hypr/hypridle.conf
 hypr/*.bak
+quickshell/widgets.json
+quickshell/maki.json
+!kept/
+!kept/**

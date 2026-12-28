@@ -26,7 +26,7 @@ Card {
 
     ImageGrid {
         Layout.fillHeight: false; Layout.preferredHeight: 90
-        dir: Quickshell.env("HOME") + "/Pictures/Stickers"
+        dir: Theme.dataDir + "/stickers"
         gifs: true
         live: card.live
         onPicked: path => card.add(path)

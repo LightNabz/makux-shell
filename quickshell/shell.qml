@@ -85,10 +85,18 @@ ShellRoot {
         else if (name === "suspend") Quickshell.execDetached(["systemctl", "suspend"])
         else if (name === "shot") Capture.shot(false)
         else if (name === "widgets") WidgetStore.editing = true
+        else if (name === "maki") Maki.test()
+        else if (name === "makiEdit") Maki.editing = true
         else if (name === "dnd") Theme.prefs.dnd = !Theme.prefs.dnd
     }
     Launcher { id: picker; onAction: name => root.runAction(name) }
     Notifications {}
+    MakiPopup {}
+    MakiEditor {}
+    Connections {
+        target: Maki
+        function onEditingChanged() { if (Maki.editing) panelCenter.open = false }
+    }
     Rice {}
     Variants {
         model: Quickshell.screens
