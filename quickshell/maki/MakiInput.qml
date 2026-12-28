@@ -1,3 +1,5 @@
+import qs
+import qs.maki
 import QtQuick
 
 // boxed text input that reports every edit; set the text with load()

@@ -1,4 +1,5 @@
 pragma Singleton
+import qs.maki
 import Quickshell
 import QtQuick
 

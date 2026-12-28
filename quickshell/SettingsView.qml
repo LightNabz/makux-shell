@@ -1,3 +1,4 @@
+import qs.maki
 import Quickshell
 import Quickshell.Services.Pipewire
 import QtQuick

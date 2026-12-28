@@ -1,4 +1,6 @@
 pragma Singleton
+import qs
+import qs.maki
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
@@ -144,6 +146,7 @@ Singleton {
     }
     Connections {
         target: Pomodoro
+        enabled: data.enabled
         function onFinished(focus) {
             if (focus && maki.ready && data.enabled)
                 for (const rule of data.rules)
@@ -201,7 +204,7 @@ Singleton {
         if (rules.length) sayRule(rules[Math.floor(Math.random() * rules.length)])
     }
 
-    Timer { interval: 10000; repeat: true; running: maki.ready; triggeredOnStart: true; onTriggered: maki.tick() }
+    Timer { interval: 10000; repeat: true; running: maki.ready && data.enabled; triggeredOnStart: true; onTriggered: maki.tick() }
 
     FileView {
         path: Quickshell.shellPath("maki.json")
@@ -215,7 +218,7 @@ Singleton {
         }
         JsonAdapter {
             id: data
-            property bool enabled: true
+            property bool enabled: false // opt in from the rule editor
             property int version: 0
             property string name: "Maki-chan"
             property var images: ({ normal: "", annoyed: "", flustered: "" }) // full paths, empty = placeholder

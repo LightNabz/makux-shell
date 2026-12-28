@@ -1,3 +1,5 @@
+import qs
+import qs.maki
 import Quickshell
 import QtQuick
 

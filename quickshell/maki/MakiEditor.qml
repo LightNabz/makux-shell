@@ -1,3 +1,5 @@
+import qs
+import qs.maki
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -10,7 +12,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: Maki.editing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     WlrLayershell.namespace: "qs-maki-editor"
-    onVisibleChanged: if (visible) form.refresh()
+    Component.onCompleted: form.refresh()
 
     Item {
         anchors.fill: parent

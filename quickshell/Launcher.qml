@@ -1,3 +1,4 @@
+import qs.maki
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -65,7 +66,8 @@ PanelWindow {
         if (q.startsWith("remind ")) {
             const r = Maki.parse(query.slice(7))
             return [{ kind: "Remind", glyph: "\uf0f3", spec: query.slice(7),
-                      title: r ? r.when + ": " + r.text : "Try: remind 30m laundry, or remind 21:00 sleep" }]
+                      title: !Maki.enabled ? "Maki-chan is off. Enable her in Maki-chan rules"
+                           : r ? r.when + ": " + r.text : "Try: remind 30m laundry, or remind 21:00 sleep" }]
         }
         const out = []
         const sum = calc(q)

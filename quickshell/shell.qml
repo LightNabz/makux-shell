@@ -1,6 +1,7 @@
 //@ pragma Env QT_QPA_PLATFORMTHEME=qt5ct
 //@ pragma UseQApplication
 // ^ needed for tray icons to open their native right-click menus
+import qs.maki
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
@@ -91,8 +92,7 @@ ShellRoot {
     }
     Launcher { id: picker; onAction: name => root.runAction(name) }
     Notifications {}
-    MakiPopup {}
-    MakiEditor {}
+    MakiFeature {}
     Connections {
         target: Maki
         function onEditingChanged() { if (Maki.editing) panelCenter.open = false }

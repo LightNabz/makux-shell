@@ -1,3 +1,5 @@
+import qs
+import qs.maki
 import QtQuick
 
 // portrait plus visual novel text box

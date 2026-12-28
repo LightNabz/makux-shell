@@ -1,3 +1,5 @@
+import qs
+import qs.maki
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -16,7 +18,7 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
     WlrLayershell.namespace: "qs-maki"
-    onVisibleChanged: if (visible) screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
+    Component.onCompleted: screen = Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name) ?? Quickshell.screens[0]
 
     MakiBox { id: scene; message: Maki.current }
 }

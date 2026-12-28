@@ -1,3 +1,4 @@
+import qs.maki
 import Quickshell
 import Quickshell.Io
 import QtQuick
