@@ -143,6 +143,14 @@ ColumnLayout {
             }
         }
         Card {
+            title: "BATTERY LEVEL"
+            Chips {
+                options: [{ label: "Percent", value: "number" }, { label: "Line", value: "line" }, { label: "Icon only", value: "none" }]
+                value: Theme.prefs.batStyle
+                onPicked: v => Theme.prefs.batStyle = v
+            }
+        }
+        Card {
             title: "CONTENTS"
             Toggle { label: "24-hour clock"; key: "clock24" }
             Toggle { label: "Date next to clock"; key: "barDate" }

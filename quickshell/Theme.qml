@@ -48,7 +48,7 @@ Singleton {
     function reset() {
         Object.assign(prefs, { accent: "", radius: 8, barHeight: 34, barInset: 100, tint: true, crisp: true,
             clock24: true, barDate: false, barPosition: "bottom", nightTemp: 4000, barMedia: true, barTray: true, barStyle: "attached", wsCount: 5, wsStyle: "dots",
-            barLeft: ["workspaces"], barCenter: ["island"], barRight: ["media", "tray", "status", "audio", "mic", "battery", "network", "bell", "center"], stickers: [], volStyle: "number", dnd: false, notifySeconds: 5 })
+            barLeft: ["workspaces"], barCenter: ["island"], barRight: ["media", "tray", "status", "audio", "mic", "battery", "network", "bell", "center"], stickers: [], volStyle: "number", batStyle: "number", dnd: false, notifySeconds: 5 })
     }
     FileView {
         path: Quickshell.shellPath("settings.json")
@@ -118,6 +118,7 @@ Singleton {
             property var stickers: []
             property int barVersion: 0
             property string volStyle: "number"
+            property string batStyle: "number"
         }
     }
 

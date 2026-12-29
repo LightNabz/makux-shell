@@ -4,7 +4,6 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
-import Quickshell.Services.UPower
 import QtQuick
 import QtQuick.Layouts
 
@@ -404,16 +403,7 @@ PanelWindow {
     }
     Component {
         id: cBattery
-        Txt { // hides itself on machines without a laptop battery
-            readonly property var device: UPower.displayDevice
-            readonly property bool shown: device?.isLaptopBattery ?? false
-            // from watt-hours, so it's a plain 0..1
-            readonly property real level: device && device.energyCapacity > 0 ? Math.min(1, device.energy / device.energyCapacity) : 0
-            readonly property bool plugged: !UPower.onBattery
-            readonly property var icons: ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"] // empty to full
-            text: (plugged ? "\uf0e7 " : "") + icons[Math.round(level * 4)] + "  " + Math.round(level * 100) + "%"
-            color: !plugged && level <= 0.2 ? "#d9705f" : Theme.cream
-        }
+        BatteryChip {}
     }
     Component {
         id: cBell
