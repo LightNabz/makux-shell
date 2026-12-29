@@ -29,7 +29,7 @@ ColumnLayout {
                 { id: "audio", label: "Speaker" }, { id: "mic", label: "Mic" }, { id: "bell", label: "Bell" },
                 { id: "workspaces", label: "Workspaces" }, { id: "island", label: "Island" },
                 { id: "media", label: "Track title" }, { id: "tray", label: "Tray" },
-                { id: "status", label: "Rec / coffee" }, { id: "network", label: "Network" },
+                { id: "status", label: "Rec / coffee" }, { id: "network", label: "Network" }, { id: "battery", label: "Battery" },
                 { id: "center", label: "Menu button" }]
         RowLayout {
             id: line

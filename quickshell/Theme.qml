@@ -48,7 +48,7 @@ Singleton {
     function reset() {
         Object.assign(prefs, { accent: "", radius: 8, barHeight: 34, barInset: 100, tint: true, crisp: true,
             clock24: true, barDate: false, barPosition: "bottom", nightTemp: 4000, barMedia: true, barTray: true, barStyle: "attached", wsCount: 5, wsStyle: "dots",
-            barLeft: ["workspaces"], barCenter: ["island"], barRight: ["media", "tray", "status", "audio", "mic", "network", "bell", "center"], stickers: [], volStyle: "number", dnd: false, notifySeconds: 5 })
+            barLeft: ["workspaces"], barCenter: ["island"], barRight: ["media", "tray", "status", "audio", "mic", "battery", "network", "bell", "center"], stickers: [], volStyle: "number", dnd: false, notifySeconds: 5 })
     }
     FileView {
         path: Quickshell.shellPath("settings.json")
@@ -73,6 +73,15 @@ Singleton {
                     prefs[side] = list
                 }
                 prefs.barVersion = 3
+            }
+            if (prefs.barVersion < 4) { // battery: before the network icon, invisible on desktops
+                if (!used("battery")) {
+                    const right = [...prefs.barRight]
+                    const at = right.indexOf("network")
+                    right.splice(at < 0 ? right.length : at, 0, "battery")
+                    prefs.barRight = right
+                }
+                prefs.barVersion = 4
             }
         }
         JsonAdapter {
