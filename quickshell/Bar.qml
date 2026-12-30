@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Services.SystemTray
 import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 import QtQuick
 import QtQuick.Layouts
 
@@ -403,7 +404,34 @@ PanelWindow {
     }
     Component {
         id: cBattery
-        BatteryChip {}
+        Item { // hides itself on machines without a laptop battery
+            readonly property var device: UPower.displayDevice
+            readonly property bool shown: device?.isLaptopBattery ?? false
+            // from watt-hours, so it's a plain 0..1
+            readonly property real level: device && device.energyCapacity > 0 ? Math.min(1, device.energy / device.energyCapacity) : 0
+            readonly property bool plugged: !UPower.onBattery
+            readonly property var icons: ["\uf244", "\uf243", "\uf242", "\uf241", "\uf240"] // empty to full
+            readonly property color tint: !plugged && level <= 0.2 ? "#d9705f" : Theme.cream
+            implicitWidth: label.implicitWidth
+            implicitHeight: label.implicitHeight
+            Txt { // the bolt takes the battery's place while plugged in
+                id: label
+                text: (parent.plugged ? "\uf0e7" : parent.icons[Math.round(parent.level * 4)])
+                      + (Theme.prefs.batStyle === "number" ? "  " + Math.round(parent.level * 100) + "%" : "")
+                color: parent.tint
+            }
+            Rectangle { // "line": level under the icon, no extra width
+                visible: Theme.prefs.batStyle === "line"
+                anchors { top: label.bottom; topMargin: 1; horizontalCenter: label.horizontalCenter }
+                width: 16; height: 3; radius: 1.5
+                color: Theme.raised
+                Rectangle {
+                    width: parent.width * parent.parent.level
+                    height: parent.height; radius: 1.5
+                    color: parent.parent.level <= 0.2 ? "#d9705f" : Theme.accent
+                }
+            }
+        }
     }
     Component {
         id: cBell
