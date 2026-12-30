@@ -53,6 +53,18 @@ PanelWindow {
     property bool mPlaying: false
     property bool alive: false
     property bool hovering: false // set by the island
+
+    // info card for the battery and network icons
+    property Item tipHover: null
+    property Item tipPin: null
+    readonly property Item tipItem: tipPin ?? tipHover
+    property real tipX: 0
+    onTipItemChanged: {
+        if (!tipItem) return
+        tipX = tipItem.mapToItem(null, tipItem.width / 2, 0).x
+        if (tipItem.kind === "network") Net.describe()
+    }
+    function span(seconds) { return Math.floor(seconds / 3600) + "h " + Math.floor(seconds % 3600 / 60) + "m" }
     readonly property bool media: alive && Theme.prefs.barMedia
     readonly property bool expanded: media && (peekTrack.running || hovering)
 
@@ -133,6 +145,21 @@ PanelWindow {
                     visible: item?.shown ?? false
                 }
             }
+        }
+    }
+
+    BarTip {
+        visible: bar.tipItem !== null
+        rows: bar.tipItem?.rows ?? []
+        onClosed: { bar.tipPin = null; bar.tipHover = null }
+        anchor {
+            window: bar
+            rect.x: bar.tipX
+            rect.y: Theme.barTop ? body.y + body.height + 8 : body.y - 8
+            rect.width: 1
+            rect.height: 1
+            edges: Theme.barTop ? Edges.Bottom : Edges.Top
+            gravity: Theme.barTop ? Edges.Bottom : Edges.Top
         }
     }
 
@@ -389,9 +416,19 @@ PanelWindow {
     Component {
         id: cNetwork
         Txt {
+            id: netIcon
             readonly property bool shown: true
+            readonly property string kind: "network"
+            readonly property var rows: Net.details
             text: Net.icon
             opacity: Net.ethernet || Net.wifi ? 1 : 0.4
+            MouseArea {
+                anchors.fill: parent; anchors.margins: -8
+                hoverEnabled: true
+                onEntered: bar.tipHover = netIcon
+                onExited: if (bar.tipHover === netIcon) bar.tipHover = null
+                onClicked: bar.tipPin = bar.tipPin === netIcon ? null : netIcon
+            }
         }
     }
     Component {
@@ -405,6 +442,18 @@ PanelWindow {
     Component {
         id: cBattery
         Item { // hides itself on machines without a laptop battery
+            id: cell
+            readonly property string kind: "battery"
+            readonly property var rows: {
+                const full = plugged && level >= 0.99
+                const left = plugged ? device?.timeToFull ?? 0 : device?.timeToEmpty ?? 0
+                const out = ["Battery " + Math.round(level * 100) + "%",
+                             full ? "Fully charged" : plugged ? "Plugged in" : "On battery"]
+                if (left > 0 && !full) out.push(bar.span(left) + (plugged ? " until full" : " left"))
+                const watts = Math.abs(device?.changeRate ?? 0)
+                if (watts > 0.1) out.push((plugged ? "Charging at " : "Drawing ") + watts.toFixed(1) + " W")
+                return out
+            }
             readonly property var device: UPower.displayDevice
             readonly property bool shown: device?.isLaptopBattery ?? false
             // from watt-hours, so it's a plain 0..1
@@ -430,6 +479,13 @@ PanelWindow {
                     height: parent.height; radius: 1.5
                     color: parent.parent.level <= 0.2 ? "#d9705f" : Theme.accent
                 }
+            }
+            MouseArea {
+                anchors.fill: parent; anchors.margins: -8
+                hoverEnabled: true
+                onEntered: bar.tipHover = cell
+                onExited: if (bar.tipHover === cell) bar.tipHover = null
+                onClicked: bar.tipPin = bar.tipPin === cell ? null : cell
             }
         }
     }
