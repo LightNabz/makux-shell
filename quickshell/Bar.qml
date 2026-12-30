@@ -427,7 +427,12 @@ PanelWindow {
                 hoverEnabled: true
                 onEntered: bar.tipHover = netIcon
                 onExited: if (bar.tipHover === netIcon) bar.tipHover = null
-                onClicked: bar.tipPin = bar.tipPin === netIcon ? null : netIcon
+                cursorShape: Qt.PointingHandCursor
+                onClicked: { // hover shows the info, click opens connection settings
+                    bar.tipHover = null
+                    bar.tipPin = null
+                    Quickshell.execDetached(["kitty", "--class", "nmtui", "nmtui"])
+                }
             }
         }
     }
